@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Phần mềm quản lý gia phả dòng tộc — vẽ sơ đồ cây, tra cứu xưng hô, nhắc ngày giỗ theo âm lịch. Chạy hoàn toàn ngoại tuyến trên trình duyệt.">
+<meta name="color-scheme" content="dark light">
+<title>Gia Phả Dòng Tộc — Phần mềm quản lý</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌳</text></svg>">
+<link rel="stylesheet" href="assets/css/app.css">
+</head>
+<body>
+
+<!-- Bộ biểu tượng nhúng sẵn: app chạy được cả khi không có mạng -->
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
+  <symbol id="i-search" viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27A6.47 6.47 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19zm-6 0A4.5 4.5 0 1 1 14 9.5 4.49 4.49 0 0 1 9.5 14"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6z"/></symbol>
+  <symbol id="i-undo" viewBox="0 0 24 24"><path d="M12.5 8c-2.65 0-5.05.99-6.9 2.6L2 7v9h9l-3.62-3.62A8.02 8.02 0 0 1 12.5 11c3.54 0 6.55 2.31 7.6 5.5l2.37-.78A10.02 10.02 0 0 0 12.5 8"/></symbol>
+  <symbol id="i-redo" viewBox="0 0 24 24"><path d="M18.4 10.6A9.95 9.95 0 0 0 11.5 8a10.02 10.02 0 0 0-9.47 7.72l2.36.78A8 8 0 0 1 11.5 11c1.95 0 3.73.72 5.12 1.88L13 16h9V7z"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M19 9h-4V3H9v6H5l7 7zM5 18v2h14v-2z"/></symbol>
+  <symbol id="i-upload" viewBox="0 0 24 24"><path d="M9 16h6v-6h4l-7-7-7 7h4zm-4 2h14v2H5z"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M12 8a2 2 0 1 0-2-2 2 2 0 0 0 2 2m0 2a2 2 0 1 0 2 2 2 2 0 0 0-2-2m0 6a2 2 0 1 0 2 2 2 2 0 0 0-2-2"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></symbol>
+  <symbol id="i-edit" viewBox="0 0 24 24"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75zm17.71-10.21a1 1 0 0 0 0-1.41l-2.34-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75z"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M6 19a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V7H6zM19 4h-3.5l-1-1h-5l-1 1H5v2h14z"/></symbol>
+  <symbol id="i-zoom-in" viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27A6.47 6.47 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19zm-6 0A4.5 4.5 0 1 1 14 9.5 4.49 4.49 0 0 1 9.5 14M12 10h-2V8H9v2H7v1h2v2h1v-2h2z"/></symbol>
+  <symbol id="i-zoom-out" viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27A6.47 6.47 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19zm-6 0A4.5 4.5 0 1 1 14 9.5 4.49 4.49 0 0 1 9.5 14M7 10h5v1H7z"/></symbol>
+  <symbol id="i-fit" viewBox="0 0 24 24"><path d="M3 5v4h2V5h4V3H5a2 2 0 0 0-2 2m2 10H3v4a2 2 0 0 0 2 2h4v-2H5zm14 4h-4v2h4a2 2 0 0 0 2-2v-4h-2zM19 3h-4v2h4v4h2V5a2 2 0 0 0-2-2"/></symbol>
+  <symbol id="i-print" viewBox="0 0 24 24"><path d="M19 8H5a3 3 0 0 0-3 3v6h4v4h12v-4h4v-6a3 3 0 0 0-3-3m-3 11H8v-5h8zm3-7a1 1 0 1 1 1-1 1 1 0 0 1-1 1m-1-9H6v4h12z"/></symbol>
+  <symbol id="i-tree" viewBox="0 0 24 24"><path d="M9 2h6v5H9zM3 12h6v5H3zm12 0h6v5h-6zM11 7h2v3h-2zM5 10h2v2H5zm12 0h2v2h-2zM5 9h14v1H5z"/></symbol>
+  <symbol id="i-table" viewBox="0 0 24 24"><path d="M3 3h18v4H3zm0 6h8v5H3zm10 0h8v5h-8zM3 16h8v5H3zm10 0h8v5h-8z"/></symbol>
+  <symbol id="i-grid" viewBox="0 0 24 24"><path d="M3 3h8v8H3zm10 0h8v8h-8zM3 13h8v8H3zm10 0h8v8h-8z"/></symbol>
+  <symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 20h3V10H4zm6.5 0h3V4h-3zM17 20h3v-7h-3z"/></symbol>
+  <symbol id="i-calendar" viewBox="0 0 24 24"><path d="M19 4h-1V2h-2v2H8V2H6v2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2m0 16H5V10h14z"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><path d="M1 21h22L12 2zm12-3h-2v-2h2zm0-4h-2v-4h2z"/></symbol>
+  <symbol id="i-link" viewBox="0 0 24 24"><path d="M3.9 12a3.1 3.1 0 0 1 3.1-3.1h4V7H7a5 5 0 0 0 0 10h4v-1.9H7A3.1 3.1 0 0 1 3.9 12M8 13h8v-2H8zM17 7h-4v1.9h4a3.1 3.1 0 0 1 0 6.2h-4V17h4a5 5 0 0 0 0-10"/></symbol>
+  <symbol id="i-focus" viewBox="0 0 24 24"><path d="M12 8a4 4 0 1 0 4 4 4 4 0 0 0-4-4m0 6a2 2 0 1 1 2-2 2 2 0 0 1-2 2m0-11a9 9 0 1 0 9 9 9 9 0 0 0-9-9m0 16a7 7 0 1 1 7-7 7 7 0 0 1-7 7"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><path d="M12 7a5 5 0 1 0 5 5 5 5 0 0 0-5-5m0-5h-1v3h2V2zm0 17h-1v3h2v-3zM2 11v2h3v-2zm17 0v2h3v-2zM4.2 5.6 5.6 4.2l2.1 2.1-1.4 1.4zm12.1 12.1 1.4-1.4 2.1 2.1-1.4 1.4zM4.2 18.4l2.1-2.1 1.4 1.4-2.1 2.1zm12.1-12.1 2.1-2.1 1.4 1.4-2.1 2.1z"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4z"/></symbol>
+  <symbol id="i-collapse" viewBox="0 0 24 24"><path d="M4 9h16v2H4zm0 4h16v2H4z"/></symbol>
+  <symbol id="i-expand" viewBox="0 0 24 24"><path d="M11 5h2v14h-2z"/><path d="M5 11h14v2H5z"/></symbol>
+  <symbol id="i-people" viewBox="0 0 24 24"><path d="M16 11a3 3 0 1 0-3-3 3 3 0 0 0 3 3m-8 0a3 3 0 1 0-3-3 3 3 0 0 0 3 3m0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5m8 0c-.29 0-.62 0-.97.05A4.78 4.78 0 0 1 17 16.5V19h6v-2.5c0-2.33-4.67-3.5-7-3.5"/></symbol>
+</svg>
+
+<div class="app">
+
+  <!-- ============ Thanh trên cùng ============ -->
+  <header class="app-header">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">🌳</span>
+      <div class="brand-text">
+        <input id="clanName" class="clan-name" value="Dòng Họ" aria-label="Tên dòng họ"
+               maxlength="60" spellcheck="false">
+        <div class="brand-sub" id="brandSub">Chưa có dữ liệu</div>
+      </div>
+    </div>
+
+    <div class="header-search">
+      <svg class="icon search-icon"><use href="#i-search"></use></svg>
+      <input id="globalSearch" type="search" placeholder="Tìm theo tên, nghề nghiệp, quê quán…"
+             autocomplete="off" aria-label="Tìm kiếm thành viên" aria-expanded="false"
+             role="combobox" aria-controls="searchResults">
+      <kbd>Ctrl K</kbd>
+      <div class="search-results" id="searchResults" role="listbox" aria-label="Kết quả tìm kiếm"></div>
+    </div>
+
+    <div class="header-actions">
+      <button class="btn btn-ghost btn-icon" id="btnUndo" title="Hoàn tác (Ctrl+Z)" disabled aria-label="Hoàn tác">
+        <svg class="icon"><use href="#i-undo"></use></svg>
+      </button>
+      <button class="btn btn-ghost btn-icon" id="btnRedo" title="Làm lại (Ctrl+Y)" disabled aria-label="Làm lại">
+        <svg class="icon"><use href="#i-redo"></use></svg>
+      </button>
+      <button class="btn btn-gold" id="btnAdd" title="Thêm thành viên (phím N)">
+        <svg class="icon"><use href="#i-plus"></use></svg>
+        <span class="btn-label">Thêm người</span>
+      </button>
+      <div class="dropdown">
+        <button class="btn btn-ghost btn-icon" id="btnMenu" title="Menu" aria-haspopup="true" aria-expanded="false">
+          <svg class="icon"><use href="#i-menu"></use></svg>
+        </button>
+        <div class="dropdown-menu" id="mainMenu" role="menu">
+          <div class="dropdown-label">Dữ liệu</div>
+          <button data-action="import"><svg class="icon"><use href="#i-upload"></use></svg> Nhập từ tệp JSON…</button>
+          <button data-action="merge"><svg class="icon"><use href="#i-upload"></use></svg> Gộp thêm từ tệp JSON…</button>
+          <button data-action="export-json"><svg class="icon"><use href="#i-download"></use></svg> Xuất tệp JSON (sao lưu)</button>
+          <button data-action="export-csv"><svg class="icon"><use href="#i-download"></use></svg> Xuất tệp CSV (Excel)</button>
+          <button data-action="print"><svg class="icon"><use href="#i-print"></use></svg> In / lưu PDF</button>
+          <div class="dropdown-sep"></div>
+          <div class="dropdown-label">Công cụ</div>
+          <button data-action="relation"><svg class="icon"><use href="#i-link"></use></svg> Tra cứu xưng hô</button>
+          <button data-action="recompute"><svg class="icon"><use href="#i-check"></use></svg> Tính lại số đời</button>
+          <button data-action="sample"><svg class="icon"><use href="#i-people"></use></svg> Nạp dữ liệu mẫu</button>
+          <div class="dropdown-sep"></div>
+          <button data-action="theme"><svg class="icon"><use href="#i-sun"></use></svg> <span id="themeLabel">Giao diện sáng</span></button>
+          <button data-action="help">⌨️ Phím tắt</button>
+          <button data-action="clear" style="color:#ff8f8f"><svg class="icon"><use href="#i-trash"></use></svg> Xoá toàn bộ dữ liệu</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ============ Tab ============ -->
+  <nav class="view-tabs" role="tablist" aria-label="Chế độ xem">
+    <button class="view-tab" role="tab" data-view="tree" aria-selected="true">
+      <svg class="icon"><use href="#i-tree"></use></svg> Sơ đồ cây
+    </button>
+    <button class="view-tab" role="tab" data-view="table" aria-selected="false">
+      <svg class="icon"><use href="#i-table"></use></svg> Danh sách
+      <span class="pill" id="pillTable">0</span>
+    </button>
+    <button class="view-tab" role="tab" data-view="cards" aria-selected="false">
+      <svg class="icon"><use href="#i-grid"></use></svg> Thẻ
+    </button>
+    <button class="view-tab" role="tab" data-view="stats" aria-selected="false">
+      <svg class="icon"><use href="#i-chart"></use></svg> Thống kê
+    </button>
+    <button class="view-tab" role="tab" data-view="anniv" aria-selected="false">
+      <svg class="icon"><use href="#i-calendar"></use></svg> Ngày giỗ
+      <span class="pill" id="pillAnniv">0</span>
+    </button>
+    <button class="view-tab" role="tab" data-view="check" aria-selected="false">
+      <svg class="icon"><use href="#i-alert"></use></svg> Kiểm tra
+      <span class="pill" id="pillCheck">0</span>
+    </button>
+  </nav>
+
+  <!-- ============ Nội dung ============ -->
+  <div class="view-host">
+
+    <!-- Sơ đồ cây -->
+    <section class="view is-active" id="view-tree" role="tabpanel" aria-label="Sơ đồ cây">
+      <div class="tree-toolbar">
+        <div class="zoom-group">
+          <button class="btn btn-ghost btn-icon" id="zoomOut" title="Thu nhỏ" aria-label="Thu nhỏ">
+            <svg class="icon"><use href="#i-zoom-out"></use></svg>
+          </button>
+          <span class="zoom-level" id="zoomLevel">100%</span>
+          <button class="btn btn-ghost btn-icon" id="zoomIn" title="Phóng to" aria-label="Phóng to">
+            <svg class="icon"><use href="#i-zoom-in"></use></svg>
+          </button>
+        </div>
+        <button class="btn btn-ghost btn-sm" id="zoomFit" title="Vừa khung hình">
+          <svg class="icon"><use href="#i-fit"></use></svg> <span class="btn-label">Vừa khung</span>
+        </button>
+
+        <label class="sr-only" for="focusSelect">Chỉ hiện nhánh của</label>
+        <select id="focusSelect" title="Chỉ hiện nhánh liên quan tới một người">
+          <option value="">Toàn bộ dòng họ</option>
+        </select>
+
+        <select id="focusMode" title="Phạm vi hiển thị quanh người được chọn">
+          <option value="all">Cả tổ tiên và con cháu</option>
+          <option value="desc">Chỉ con cháu</option>
+          <option value="anc">Chỉ tổ tiên</option>
+        </select>
+
+        <div class="spacer"></div>
+
+        <button class="btn btn-ghost btn-sm" id="collapseAll" title="Thu gọn tất cả nhánh">
+          <svg class="icon"><use href="#i-collapse"></use></svg> <span class="btn-label">Thu gọn</span>
+        </button>
+        <button class="btn btn-ghost btn-sm" id="expandAll" title="Bung tất cả nhánh">
+          <svg class="icon"><use href="#i-expand"></use></svg> <span class="btn-label">Bung hết</span>
+        </button>
+      </div>
+
+      <div class="tree-viewport" id="treeViewport">
+        <div class="tree-canvas" id="treeCanvas"></div>
+        <div class="tree-legend">
+          <span class="legend-item"><span class="legend-swatch" style="background:var(--male)"></span> Nam</span>
+          <span class="legend-item"><span class="legend-swatch" style="background:var(--female)"></span> Nữ</span>
+          <span class="legend-item"><span class="legend-swatch" style="background:var(--female);opacity:.5"></span> Hôn nhân</span>
+          <span class="legend-item">⌐ Nét đứt: đã mất</span>
+          <span class="legend-item">Lăn chuột: phóng to · Kéo: di chuyển</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Danh sách -->
+    <section class="view" id="view-table" role="tabpanel" aria-label="Danh sách thành viên">
+      <div class="view-scroll">
+        <div class="filter-bar">
+          <input type="search" id="tableSearch" placeholder="Lọc trong danh sách…" aria-label="Lọc danh sách">
+          <select id="filterGeneration" aria-label="Lọc theo đời"><option value="">Mọi đời</option></select>
+          <select id="filterGender" aria-label="Lọc theo giới tính">
+            <option value="">Mọi giới tính</option>
+            <option value="male">Nam</option>
+            <option value="female">Nữ</option>
+            <option value="other">Khác</option>
+          </select>
+          <select id="filterStatus" aria-label="Lọc theo tình trạng">
+            <option value="">Còn sống & đã mất</option>
+            <option value="alive">Còn sống</option>
+            <option value="deceased">Đã mất</option>
+          </select>
+          <select id="filterTag" aria-label="Lọc theo thẻ"><option value="">Mọi thẻ</option></select>
+          <span class="filter-count" id="tableCount"></span>
+        </div>
+        <div class="data-table-wrap">
+          <table class="data-table" id="dataTable"></table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Thẻ -->
+    <section class="view" id="view-cards" role="tabpanel" aria-label="Xem dạng thẻ">
+      <div class="view-scroll">
+        <div class="card-grid" id="cardGrid"></div>
+      </div>
+    </section>
+
+    <!-- Thống kê -->
+    <section class="view" id="view-stats" role="tabpanel" aria-label="Thống kê">
+      <div class="view-scroll" id="statsHost"></div>
+    </section>
+
+    <!-- Ngày giỗ -->
+    <section class="view" id="view-anniv" role="tabpanel" aria-label="Ngày giỗ sắp tới">
+      <div class="view-scroll" id="annivHost"></div>
+    </section>
+
+    <!-- Kiểm tra -->
+    <section class="view" id="view-check" role="tabpanel" aria-label="Kiểm tra dữ liệu">
+      <div class="view-scroll" id="checkHost"></div>
+    </section>
+
+  </div>
+</div>
+
+<!-- ============ Bảng chi tiết ============ -->
+<aside class="detail-panel" id="detailPanel" aria-label="Thông tin thành viên" aria-hidden="true">
+  <button class="detail-close btn-icon" id="detailClose" aria-label="Đóng">
+    <svg class="icon"><use href="#i-close"></use></svg>
+  </button>
+  <div class="detail-head" id="detailHead"></div>
+  <div class="detail-body" id="detailBody"></div>
+  <div class="detail-actions" id="detailActions"></div>
+</aside>
+
+<!-- ============ Modal biểu mẫu ============ -->
+<div class="modal-backdrop" id="formModal" role="dialog" aria-modal="true" aria-labelledby="formTitle">
+  <div class="modal">
+    <div class="modal-head">
+      <h2 id="formTitle">Thêm thành viên</h2>
+      <button class="btn-icon" data-close aria-label="Đóng"><svg class="icon"><use href="#i-close"></use></svg></button>
+    </div>
+    <form id="memberForm" novalidate>
+      <div class="modal-body">
+        <div class="form-grid" id="formGrid"></div>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn btn-danger foot-left" id="formDelete" hidden>
+          <svg class="icon"><use href="#i-trash"></use></svg> Xoá
+        </button>
+        <button type="button" class="btn btn-ghost" data-close>Huỷ</button>
+        <button type="submit" class="btn btn-gold"><svg class="icon"><use href="#i-check"></use></svg> Lưu</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- ============ Modal tra cứu xưng hô ============ -->
+<div class="modal-backdrop" id="relationModal" role="dialog" aria-modal="true" aria-labelledby="relationTitle">
+  <div class="modal modal-sm">
+    <div class="modal-head">
+      <h2 id="relationTitle">Tra cứu xưng hô</h2>
+      <button class="btn-icon" data-close aria-label="Đóng"><svg class="icon"><use href="#i-close"></use></svg></button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-field is-full">
+          <label for="relFrom">Người xưng hô</label>
+          <select id="relFrom"></select>
+        </div>
+        <div class="form-field is-full">
+          <label for="relTo">Gọi người này là gì?</label>
+          <select id="relTo"></select>
+        </div>
+      </div>
+      <div id="relationOut"></div>
+    </div>
+    <div class="modal-foot">
+      <button type="button" class="btn btn-ghost" id="relSwap">Đổi chiều</button>
+      <button type="button" class="btn btn-gold" data-close>Xong</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ Modal xác nhận ============ -->
+<div class="modal-backdrop" id="confirmModal" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+  <div class="modal modal-sm">
+    <div class="modal-head"><h2 id="confirmTitle">Xác nhận</h2></div>
+    <div class="modal-body"><p id="confirmText"></p></div>
+    <div class="modal-foot">
+      <button type="button" class="btn btn-ghost" data-close>Huỷ</button>
+      <button type="button" class="btn btn-danger" id="confirmOk">Đồng ý</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ Modal phím tắt ============ -->
+<div class="modal-backdrop" id="helpModal" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
+  <div class="modal modal-sm">
+    <div class="modal-head">
+      <h2 id="helpTitle">Phím tắt</h2>
+      <button class="btn-icon" data-close aria-label="Đóng"><svg class="icon"><use href="#i-close"></use></svg></button>
+    </div>
+    <div class="modal-body">
+      <dl>
+        <div class="detail-row"><dt><kbd>Ctrl</kbd>+<kbd>K</kbd></dt><dd>Tìm kiếm nhanh</dd></div>
+        <div class="detail-row"><dt><kbd>N</kbd></dt><dd>Thêm thành viên mới</dd></div>
+        <div class="detail-row"><dt><kbd>Ctrl</kbd>+<kbd>Z</kbd></dt><dd>Hoàn tác</dd></div>
+        <div class="detail-row"><dt><kbd>Ctrl</kbd>+<kbd>Y</kbd></dt><dd>Làm lại</dd></div>
+        <div class="detail-row"><dt><kbd>Ctrl</kbd>+<kbd>S</kbd></dt><dd>Xuất tệp sao lưu JSON</dd></div>
+        <div class="detail-row"><dt><kbd>1</kbd>…<kbd>6</kbd></dt><dd>Chuyển nhanh giữa các tab</dd></div>
+        <div class="detail-row"><dt><kbd>F</kbd></dt><dd>Thu cây vừa khung hình</dd></div>
+        <div class="detail-row"><dt><kbd>Esc</kbd></dt><dd>Đóng hộp thoại đang mở</dd></div>
+      </dl>
+    </div>
+  </div>
+</div>
+
+<div class="toast-host" id="toastHost" aria-live="polite" aria-atomic="false"></div>
+<input type="file" id="filePicker" accept=".json,application/json" hidden>
+
+<script src="assets/js/utils.js"></script>
+<script src="assets/js/lunar.js"></script>
+<script src="assets/js/store.js"></script>
+<script src="assets/js/kinship.js"></script>
+<script src="assets/js/tree.js"></script>
+<script src="assets/js/sample-data.js"></script>
+<script src="assets/js/views.js"></script>
+<script src="assets/js/app.js"></script>
+</body>
+</html>

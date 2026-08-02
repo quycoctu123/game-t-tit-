@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dữ liệu mẫu — Gia Phả Dòng Tộc</title>
+<meta name="description" content="Xem trước và nạp bộ dữ liệu gia phả mẫu vào phần mềm quản lý.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🗂️</text></svg>">
+<link rel="stylesheet" href="assets/css/app.css">
+<style>
+  /* Vài tinh chỉnh riêng cho trang xem dữ liệu mẫu */
+  body { overflow: auto; }
+  .wrap { max-width: 1100px; margin: 0 auto; padding: 28px 18px 60px; }
+  .page-head { text-align: center; margin-bottom: 24px; }
+  .page-head h1 { color: var(--gold); font-size: 1.5rem; display: flex; gap: 10px; justify-content: center; align-items: center; }
+  .page-head p { color: var(--text-faint); margin-top: 6px; font-size: 0.9rem; }
+  .action-bar { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-bottom: 26px; }
+  .tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--border); margin-bottom: 0; padding: 0 6px; }
+  .tabs button { padding: 10px 16px; color: var(--text-faint); border-bottom: 2px solid transparent; font-size: 0.85rem; }
+  .tabs button.active { color: var(--gold); border-bottom-color: var(--gold); }
+  .pane { display: none; }
+  .pane.active { display: block; }
+  .json-box { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 18px; max-height: 560px; overflow: auto; }
+  .json-box pre { font-family: 'Courier New', monospace; font-size: 0.76rem; line-height: 1.6; color: var(--text-dim); white-space: pre-wrap; word-break: break-word; }
+  .jk { color: var(--gold); } .js { color: #98c379; } .jn { color: #d19a66; } .jb { color: #56b6c2; }
+  .back-link { display: inline-flex; align-items: center; gap: 6px; color: var(--text-faint); font-size: 0.82rem; margin-bottom: 14px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back-link" href="index.html">← Về phần mềm quản lý gia phả</a>
+
+  <div class="page-head">
+    <h1>🗂️ Bộ dữ liệu mẫu</h1>
+    <p id="subtitle">Đang tải…</p>
+  </div>
+
+  <div class="action-bar">
+    <button class="btn btn-gold" id="btnOpen">🌳 Nạp vào App &amp; mở</button>
+    <button class="btn btn-ghost" id="btnDownload">⬇ Tải tệp JSON</button>
+    <button class="btn btn-ghost" id="btnCopy">⎘ Copy JSON</button>
+    <button class="btn btn-ghost" id="btnStorage">💾 Chỉ nạp vào bộ nhớ</button>
+  </div>
+
+  <div class="stats-grid" id="stats"></div>
+
+  <div class="tabs">
+    <button class="active" data-pane="table">📋 Bảng dữ liệu</button>
+    <button data-pane="json">{ } JSON</button>
+  </div>
+
+  <div class="pane active" id="pane-table" style="margin-top:16px">
+    <div class="data-table-wrap" style="max-height:600px">
+      <table class="data-table" id="tbl"></table>
+    </div>
+  </div>
+
+  <div class="pane" id="pane-json" style="margin-top:16px">
+    <div class="json-box"><pre id="json"></pre></div>
+  </div>
+</div>
+
+<div class="toast-host" id="toastHost" aria-live="polite"></div>
+
+<!-- Bộ biểu tượng tối thiểu cho avatar/bảng dùng lại từ app.css -->
+<script src="assets/js/utils.js"></script>
+<script src="assets/js/lunar.js"></script>
+<script src="assets/js/store.js"></script>
+<script src="assets/js/kinship.js"></script>
+<script src="assets/js/sample-data.js"></script>
+<script src="assets/js/views.js"></script>
+<script>
+(function () {
+  'use strict';
+  var U = window.FTUtils;
+  var store = new window.FTStore();
+  store.fromJSON(window.FTSampleData.clone());
+
+  var $ = function (s) { return document.querySelector(s); };
+
+  document.getElementById('subtitle').textContent =
+    store.clanName + ' — ' + store.members.length + ' thành viên, ' + store.stats().generations + ' thế hệ';
+
+  // Thống kê nhanh
+  window.FTViews.renderStats(document.createElement('div'), store); // đảm bảo module nạp
+  var s = store.stats();
+  var cards = [
+    ['👥', s.total, 'Thành viên'], ['👨', s.male, 'Nam'], ['👩', s.female, 'Nữ'],
+    ['🌿', s.generations, 'Thế hệ'], ['💑', s.couples, 'Cặp vợ chồng'],
+    ['❤️', s.alive, 'Còn sống'], ['🕊️', s.deceased, 'Đã mất']
+  ];
+  $('#stats').innerHTML = cards.map(function (c) {
+    return '<div class="stat-card"><div class="stat-icon">' + c[0] +
+      '</div><div class="stat-value">' + c[1] + '</div><div class="stat-label">' + c[2] + '</div></div>';
+  }).join('');
+
+  // Bảng — tái dùng renderer của app, nhóm theo đời
+  window.FTViews.renderTable($('#tbl'), store, { sortKey: 'generation', sortDir: 'asc', groupByGeneration: true });
+
+  // JSON có tô màu
+  var jsonStr = JSON.stringify(store.toJSON(), null, 2);
+  $('#json').innerHTML = jsonStr
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    .replace(/"([^"]+)":/g, '<span class="jk">"$1"</span>:')
+    .replace(/: "([^"]*)"/g, ': <span class="js">"$1"</span>')
+    .replace(/: (-?\d+)/g, ': <span class="jn">$1</span>')
+    .replace(/: (true|false|null)/g, ': <span class="jb">$1</span>');
+
+  // Tab
+  document.querySelectorAll('.tabs button').forEach(function (b) {
+    b.addEventListener('click', function () {
+      document.querySelectorAll('.tabs button').forEach(function (x) { x.classList.remove('active'); });
+      document.querySelectorAll('.pane').forEach(function (x) { x.classList.remove('active'); });
+      b.classList.add('active');
+      $('#pane-' + b.dataset.pane).classList.add('active');
+    });
+  });
+
+  function saveToStorage() {
+    localStorage.setItem(window.FTStore.STORAGE_KEY, JSON.stringify(store.toJSON()));
+  }
+
+  function toast(msg) {
+    var host = $('#toastHost');
+    var el = document.createElement('div');
+    el.className = 'toast is-success';
+    el.innerHTML = '<span>✅</span><span>' + U.esc(msg) + '</span>';
+    host.appendChild(el);
+    setTimeout(function () { el.remove(); }, 2600);
+  }
+
+  $('#btnOpen').addEventListener('click', function () {
+    saveToStorage();
+    window.location.href = 'index.html';
+  });
+  $('#btnStorage').addEventListener('click', function () {
+    saveToStorage();
+    toast('Đã nạp vào bộ nhớ trình duyệt. Mở app chính để xem.');
+  });
+  $('#btnDownload').addEventListener('click', function () {
+    U.download('gia_pha_mau_' + store.clanName.replace(/\s+/g, '_') + '.json',
+      JSON.stringify(store.toJSON(), null, 2), 'application/json');
+    toast('Đã tải tệp JSON.');
+  });
+  $('#btnCopy').addEventListener('click', function () {
+    U.copyText(JSON.stringify(store.toJSON(), null, 2))
+      .then(function () { toast('Đã copy JSON vào clipboard.'); })
+      .catch(function () { toast('Trình duyệt không cho phép copy.'); });
+  });
+})();
+</script>
+</body>
+</html>
