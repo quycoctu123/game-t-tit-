@@ -1,0 +1,44 @@
+# Tự động đăng phần mềm gia phả lên GitHub Pages.
+# Mỗi khi có code mới trên nhánh main, workflow này bật Pages (nếu chưa bật)
+# rồi deploy toàn bộ site tĩnh. Sau khi chạy xong, link web sẽ hiện trong
+# tab Actions và ở Settings → Pages.
+name: Deploy lên GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch: {} # cho phép bấm chạy tay trong tab Actions
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# Chỉ chạy một lần deploy tại một thời điểm.
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Lấy mã nguồn
+        uses: actions/checkout@v4
+
+      - name: Cấu hình Pages (tự bật nếu chưa bật)
+        uses: actions/configure-pages@v5
+        with:
+          enablement: true
+
+      - name: Đóng gói site tĩnh
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: .
+
+      - name: Deploy
+        id: deployment
+        uses: actions/deploy-pages@v4
