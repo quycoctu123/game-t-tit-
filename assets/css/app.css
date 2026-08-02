@@ -52,6 +52,10 @@
 
 * { margin: 0; padding: 0; box-sizing: border-box; }
 
+/* Thuộc tính `hidden` phải luôn thắng các quy tắc display của tác giả
+   (vd .btn{display:inline-flex}), nếu không nút ẩn vẫn hiện. */
+[hidden] { display: none !important; }
+
 html, body { height: 100%; }
 
 body {
@@ -626,7 +630,10 @@ a { color: var(--gold); }
   display: flex; align-items: center; justify-content: space-between; gap: 12px;
 }
 .modal-head h2 { font-size: 1.02rem; color: var(--gold); }
-.modal-body { padding: 20px; overflow-y: auto; flex: 1; }
+/* <form> bọc quanh body + footer phải tham gia flex của .modal, nếu không
+   modal-body sẽ nở hết cỡ và đẩy nút Lưu ra ngoài màn hình khi form dài. */
+.modal > form { display: flex; flex-direction: column; min-height: 0; flex: 1 1 auto; }
+.modal-body { padding: 20px; overflow-y: auto; flex: 1 1 auto; min-height: 0; }
 .modal-foot {
   padding: 14px 20px; border-top: 1px solid var(--border);
   display: flex; gap: 9px; justify-content: flex-end; flex-wrap: wrap;

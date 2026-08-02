@@ -430,7 +430,11 @@
     }, { passive: false });
 
     viewport.addEventListener('pointerdown', function (e) {
-      if (e.target.closest('.tree-card')) return; // để click chọn thẻ
+      // Bỏ qua khi nhấn lên thẻ hoặc phần tử tương tác (nút màn hình chào,
+      // nút bung nhánh…). Nếu không, việc bắt con trỏ để kéo sẽ nuốt mất
+      // cú click, khiến các nút bên trong khung cây không bấm được.
+      if (e.target.closest('.tree-card, button, a, select, input, [data-expand], [data-first]')) return;
+      if (e.button !== 0) return; // chỉ kéo bằng chuột trái
       dragging = true;
       start = { x: e.clientX - state.x, y: e.clientY - state.y };
       viewport.setPointerCapture(e.pointerId);
